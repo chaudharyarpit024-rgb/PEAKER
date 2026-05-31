@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Peaker - Home</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Poppins', sans-serif; background: #0a0a0a; color: white; overflow-x: hidden; }
+
+        nav {
+            position: fixed; top: 0; width: 100%;
+            padding: 20px 50px; display: flex;
+            justify-content: space-between; align-items: center;
+            z-index: 1000; background: rgba(10,10,10,0.9); backdrop-filter: blur(10px);
+        }
+        .nav-logo { font-size: 1.8rem; font-weight: 800; color: #e50914; text-decoration: none; }
+        .nav-links { display: flex; gap: 30px; align-items: center; }
+        .nav-links a { color: white; text-decoration: none; font-weight: 500; transition: color 0.3s; }
+        .nav-links a:hover { color: #e50914; }
+        .nav-btn {
+            background: #e50914; color: white !important; padding: 8px 22px;
+            border-radius: 20px; font-weight: 600 !important; font-size: 0.9rem;
+            transition: background 0.3s !important;
+        }
+        .nav-btn:hover { background: #b20710 !important; color: white !important; }
+        .nav-user { color: #e50914 !important; font-weight: 700 !important; }
+
+        .hero {
+            height: 100vh; display: flex; align-items: center;
+            justify-content: center; position: relative; overflow: hidden;
+        }
+        .hero-bg {
+            position: absolute; width: 100%; height: 100%;
+            background: url('https://images.unsplash.com/photo-1470225620780-dba8ba36b745?w=1920') center/cover;
+            filter: brightness(0.3);
+        }
+        .hero-content { position: relative; z-index: 1; text-align: center; max-width: 800px; padding: 0 20px; }
+        .hero h1 { font-size: 4rem; font-weight: 800; margin-bottom: 20px; animation: slideUp 1s ease; }
+        .hero h1 span { color: #e50914; }
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(50px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+        .hero p { font-size: 1.3rem; color: rgba(255,255,255,0.8); margin-bottom: 40px; animation: slideUp 1s ease 0.2s both; }
+        .hero-buttons { display: flex; gap: 20px; justify-content: center; animation: slideUp 1s ease 0.4s both; }
+        .btn { padding: 15px 40px; font-size: 1rem; font-weight: 600; border-radius: 50px; cursor: pointer; text-decoration: none; transition: all 0.3s; }
+        .btn-primary { background: #e50914; color: white; border: none; }
+        .btn-primary:hover { background: #b20710; transform: scale(1.05); }
+        .btn-secondary { background: transparent; color: white; border: 2px solid white; }
+        .btn-secondary:hover { background: white; color: #0a0a0a; }
+
+        .equalizer { position: absolute; bottom: 50px; left: 50%; transform: translateX(-50%); display: flex; gap: 5px; align-items: flex-end; }
+        .bar { width: 8px; background: #e50914; border-radius: 5px; animation: equalize 1s ease-in-out infinite; }
+        .bar:nth-child(1) { height: 30px; animation-delay: 0s; }
+        .bar:nth-child(2) { height: 50px; animation-delay: 0.1s; }
+        .bar:nth-child(3) { height: 40px; animation-delay: 0.2s; }
+        .bar:nth-child(4) { height: 60px; animation-delay: 0.3s; }
+        .bar:nth-child(5) { height: 35px; animation-delay: 0.4s; }
+        .bar:nth-child(6) { height: 55px; animation-delay: 0.5s; }
+        .bar:nth-child(7) { height: 45px; animation-delay: 0.6s; }
+        @keyframes equalize {
+            0%, 100% { transform: scaleY(1); }
+            50%       { transform: scaleY(0.5); }
+        }
+
+        .section { padding: 100px 50px; }
+        .section-title { text-align: center; font-size: 2.5rem; margin-bottom: 60px; }
+        .section-title span { color: #e50914; }
+        .how-it-works { background: linear-gradient(180deg, #0a0a0a 0%, #1a1a2e 100%); }
+
+        .steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 40px; max-width: 1200px; margin: 0 auto; }
+        .step { text-align: center; padding: 40px; background: rgba(255,255,255,0.05); border-radius: 20px; transition: transform 0.3s, box-shadow 0.3s; }
+        .step:hover { transform: translateY(-10px); box-shadow: 0 20px 40px rgba(229,9,20,0.2); }
+        .step-icon { width: 80px; height: 80px; background: linear-gradient(145deg,#e50914,#b20710); border-radius: 50%; display: flex; justify-content: center; align-items: center; margin: 0 auto 25px; font-size: 2rem; }
+        .step h3 { font-size: 1.3rem; margin-bottom: 15px; }
+        .step p { color: rgba(255,255,255,0.7); line-height: 1.6; }
+
+        .featured { background: #0a0a0a; }
+        .speakers-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 30px; max-width: 1200px; margin: 0 auto; }
+        .speaker-card { background: linear-gradient(145deg,#1a1a2e,#16213e); border-radius: 20px; overflow: hidden; transition: transform 0.3s; }
+        .speaker-card:hover { transform: scale(1.03); }
+        .speaker-image { height: 200px; background-size: cover; background-position: center; }
+        .speaker-info { padding: 25px; }
+        .speaker-info h3 { font-size: 1.3rem; margin-bottom: 10px; }
+        .speaker-specs { display: flex; gap: 15px; margin-bottom: 15px; }
+        .spec { background: rgba(229,9,20,0.2); padding: 5px 12px; border-radius: 20px; font-size: 0.85rem; color: #e50914; }
+        .speaker-price { font-size: 1.5rem; font-weight: 700; color: #e50914; }
+        .speaker-price span { font-size: 0.9rem; color: rgba(255,255,255,0.6); font-weight: 400; }
+
+        .cta { background: linear-gradient(135deg,#e50914 0%,#b20710 100%); text-align: center; padding: 80px 50px; }
+        .cta h2 { font-size: 2.5rem; margin-bottom: 20px; }
+        .cta p { font-size: 1.2rem; margin-bottom: 30px; opacity: 0.9; }
+        .cta .btn { background: white; color: #e50914; }
+        .cta .btn:hover { background: #0a0a0a; color: white; }
+
+        footer { background: #050505; padding: 50px; text-align: center; }
+        .footer-logo { font-size: 2rem; font-weight: 800; color: #e50914; margin-bottom: 20px; }
+        .footer-links { display: flex; justify-content: center; gap: 30px; margin-bottom: 30px; }
+        .footer-links a { color: rgba(255,255,255,0.7); text-decoration: none; transition: color 0.3s; }
+        .footer-links a:hover { color: #e50914; }
+        .copyright { color: rgba(255,255,255,0.5); font-size: 0.9rem; }
+
+        @media (max-width: 768px) {
+            nav { padding: 15px 20px; }
+            .nav-links { gap: 15px; font-size: 0.85rem; }
+            .hero h1 { font-size: 2.5rem; }
+            .section { padding: 60px 20px; }
+            .section-title { font-size: 1.8rem; }
+        }
+    </style>
+</head>
+<body>
+    <nav>
+        <a href="index.html" class="nav-logo">PEAKER</a>
+        <div class="nav-links" id="navLinks">
+            <a href="home.html">Home</a>
+            <a href="rent.html">Rent Speakers</a>
+            <a href="list.html">List Your Speaker</a>
+            <!-- Auth links injected by JS below -->
+        </div>
+    </nav>
+
+    <section class="hero">
+        <div class="hero-bg"></div>
+        <div class="hero-content">
+            <h1>Pump Up Your <span>Party</span></h1>
+            <p>Rent premium speakers for your events or earn money by listing your own. From house parties to outdoor festivals, we've got the sound.</p>
+            <div class="hero-buttons">
+                <a href="rent.html" class="btn btn-primary">Rent Now</a>
+                <a href="list.html" class="btn btn-secondary">List Your Speaker</a>
+            </div>
+        </div>
+        <div class="equalizer">
+            <div class="bar"></div><div class="bar"></div><div class="bar"></div>
+            <div class="bar"></div><div class="bar"></div><div class="bar"></div><div class="bar"></div>
+        </div>
+    </section>
+
+    <section class="section how-it-works">
+        <h2 class="section-title">How <span>Peaker</span> Works</h2>
+        <div class="steps">
+            <div class="step"><div class="step-icon">🔍</div><h3>Browse Speakers</h3><p>Search through our wide selection of speakers based on power, size, and your party needs.</p></div>
+            <div class="step"><div class="step-icon">📅</div><h3>Pick Your Dates</h3><p>Select 1 or 2 nights for your event. Flexible booking for last-minute parties!</p></div>
+            <div class="step"><div class="step-icon">🚚</div><h3>Get It Delivered</h3><p>We deliver the speakers to your location and pick them up when you're done.</p></div>
+            <div class="step"><div class="step-icon">🎉</div><h3>Party Hard!</h3><p>Crank up the volume and make memories with crystal clear, bass-heavy sound.</p></div>
+        </div>
+    </section>
+
+    <section class="section featured">
+        <h2 class="section-title">Featured <span>Speakers</span></h2>
+        <div class="speakers-grid" id="featuredGrid">
+            <!-- Loaded dynamically from DB -->
+            <div class="speaker-card">
+                <div class="speaker-image" style="background-image:url('https://images.unsplash.com/photo-1545454675-3531b543be5d?w=600')"></div>
+                <div class="speaker-info">
+                    <h3>JBL PartyBox 310</h3>
+                    <div class="speaker-specs"><span class="spec">240W</span><span class="spec">Bluetooth</span><span class="spec">LED Lights</span></div>
+                    <div class="speaker-price">Rs. 49 <span>/ night</span></div>
+                </div>
+            </div>
+            <div class="speaker-card">
+                <div class="speaker-image" style="background-image:url('https://images.unsplash.com/photo-1608043152269-423dbba4e7e1?w=600')"></div>
+                <div class="speaker-info">
+                    <h3>Bose S1 Pro</h3>
+                    <div class="speaker-specs"><span class="spec">150W</span><span class="spec">Portable</span><span class="spec">Pro Sound</span></div>
+                    <div class="speaker-price">Rs. 65 <span>/ night</span></div>
+                </div>
+            </div>
+            <div class="speaker-card">
+                <div class="speaker-image" style="background-image:url('https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=600')"></div>
+                <div class="speaker-info">
+                    <h3>QSC K12.2 (Pair)</h3>
+                    <div class="speaker-specs"><span class="spec">2000W</span><span class="spec">PA System</span><span class="spec">Pro Grade</span></div>
+                    <div class="speaker-price">Rs. 120 <span>/ night</span></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="cta">
+        <h2>Got Speakers? Earn Money!</h2>
+        <p>List your speakers on Peaker and earn cash when you're not using them.</p>
+        <a href="list.html" class="btn">Start Listing</a>
+    </section>
+
+    <footer>
+        <div class="footer-logo">PEAKER</div>
+        <div class="footer-links">
+            <a href="#">About Us</a><a href="#">Contact</a>
+            <a href="#">FAQ</a><a href="#">Terms</a><a href="#">Privacy</a>
+        </div>
+        <p class="copyright">© 2024 Peaker. All rights reserved.</p>
+    </footer>
+
+    <script>
+        // HTML Escaper for XSS Protection
+        function escapeHTML(str) {
+            if (!str) return '';
+            return str.replace(/[&<>'"]/g, tag => ({
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                "'": '&#39;',
+                '"': '&quot;'
+            }[tag] || tag));
+        }
+
+        // ── Dynamic Nav Auth ──────────────────────────────────────────
+        (async function() {
+            try {
+                const data = await fetch('auth/check_session.php').then(r => r.json());
+                const nav  = document.getElementById('navLinks');
+                if (data.loggedIn) {
+                    nav.innerHTML += `
+                        <a href="dashboard.html" class="nav-user">👤 ${escapeHTML(data.name.split(' ')[0])}</a>
+                        <a href="auth/logout.php" class="nav-btn">Logout</a>`;
+                } else {
+                    nav.innerHTML += `
+                        <a href="login.html">Login</a>
+                        <a href="signup.html" class="nav-btn">Sign Up</a>`;
+                }
+            } catch(e) {}
+        })();
+
+        // ── Load featured speakers from DB ────────────────────────────
+        (async function() {
+            try {
+                const data = await fetch('api/get_speakers.php').then(r => r.json());
+                if (!data.success || !data.speakers.length) return;
+
+                const imgs = [
+                    'https://images.unsplash.com/photo-1545454675-3531b543be5d?w=600',
+                    'https://images.unsplash.com/photo-1608043152269-423dbba4e7e1?w=600',
+                    'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=600',
+                ];
+                const featured = data.speakers.slice(0, 3);
+                document.getElementById('featuredGrid').innerHTML = featured.map((s, i) => `
+                    <div class="speaker-card">
+                        <div class="speaker-image" style="background-image:url('${s.image_path.startsWith('uploads') ? s.image_path : imgs[i] || imgs[0]}')"></div>
+                        <div class="speaker-info">
+                            <h3>${escapeHTML(s.brand_model)}</h3>
+                            <div class="speaker-specs">
+                                <span class="spec">${s.power_watts}W</span>
+                                ${(s.features||'').split(',').slice(0,2).map(f=>`<span class="spec">${escapeHTML(f.trim())}</span>`).join('')}
+                            </div>
+                            <div class="speaker-price">Rs. ${parseFloat(s.price_per_night).toFixed(0)} <span>/ night</span></div>
+                        </div>
+                    </div>`).join('');
+            } catch(e) {}
+        })();
+    </script>
+</body>
+</html>

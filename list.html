@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Peaker - List Your Speaker</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Poppins', sans-serif; background: #0a0a0a; color: white; min-height: 100vh; }
+
+        nav { position: fixed; top: 0; width: 100%; padding: 20px 50px; display: flex; justify-content: space-between; align-items: center; z-index: 1000; background: rgba(10,10,10,0.95); backdrop-filter: blur(10px); }
+        .nav-logo { font-size: 1.8rem; font-weight: 800; color: #e50914; text-decoration: none; }
+        .nav-links { display: flex; gap: 30px; align-items: center; }
+        .nav-links a { color: white; text-decoration: none; font-weight: 500; transition: color 0.3s; }
+        .nav-links a:hover, .nav-links a.active { color: #e50914; }
+        .nav-btn { background: #e50914; color: white !important; padding: 8px 22px; border-radius: 20px; font-weight: 600 !important; font-size: 0.9rem; }
+        .nav-btn:hover { background: #b20710 !important; }
+        .nav-user { color: #e50914 !important; font-weight: 700 !important; }
+
+        .page-header { padding: 140px 50px 60px; background: linear-gradient(135deg,#1a1a2e 0%,#0f3460 100%); text-align: center; }
+        .page-header h1 { font-size: 3rem; margin-bottom: 15px; }
+        .page-header h1 span { color: #e50914; }
+        .page-header p { color: rgba(255,255,255,0.7); font-size: 1.1rem; }
+
+        .main-content { display: grid; grid-template-columns: 1fr 1fr; gap: 50px; padding: 60px 50px; max-width: 1400px; margin: 0 auto; }
+
+        .listing-form-container { background: linear-gradient(145deg,#1a1a2e,#16213e); border-radius: 20px; padding: 40px; }
+        .form-title { font-size: 1.5rem; margin-bottom: 30px; color: #e50914; }
+
+        .listing-form { display: flex; flex-direction: column; gap: 22px; }
+        .form-group { display: flex; flex-direction: column; gap: 10px; }
+        .form-group label { font-weight: 500; font-size: 0.95rem; }
+        .form-group input, .form-group select, .form-group textarea {
+            padding: 14px; border-radius: 10px; border: 2px solid #333;
+            background: #0a0a0a; color: white; font-size: 1rem; font-family: inherit; transition: border-color 0.3s;
+        }
+        .form-group textarea { min-height: 110px; resize: vertical; }
+        .form-group input:focus, .form-group select:focus, .form-group textarea:focus { outline: none; border-color: #e50914; }
+        .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+
+        .image-upload { border: 2px dashed #333; border-radius: 15px; padding: 35px; text-align: center; cursor: pointer; transition: all 0.3s; position: relative; }
+        .image-upload:hover { border-color: #e50914; background: rgba(229,9,20,0.05); }
+        .image-upload input[type=file] { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+        .image-upload-icon { font-size: 2.5rem; margin-bottom: 12px; }
+        .image-upload p { color: rgba(255,255,255,0.6); }
+        .image-upload span { color: #e50914; font-weight: 600; }
+        .image-preview { margin-top: 12px; display: none; }
+        .image-preview img { max-height: 120px; border-radius: 10px; object-fit: cover; }
+
+        .specs-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+        .spec-checkbox { display: flex; align-items: center; gap: 10px; cursor: pointer; }
+        .spec-checkbox input { display: none; }
+        .checkmark { width: 24px; height: 24px; border: 2px solid #333; border-radius: 6px; display: flex; justify-content: center; align-items: center; transition: all 0.3s; flex-shrink: 0; }
+        .spec-checkbox input:checked + .checkmark { background: #e50914; border-color: #e50914; }
+        .checkmark::after { content: '✓'; color: white; opacity: 0; transition: opacity 0.3s; }
+        .spec-checkbox input:checked + .checkmark::after { opacity: 1; }
+
+        .submit-btn { padding: 18px; background: linear-gradient(145deg,#e50914,#b20710); color: white; border: none; border-radius: 12px; font-size: 1.1rem; font-weight: 600; cursor: pointer; transition: all 0.3s; }
+        .submit-btn:hover { transform: scale(1.02); box-shadow: 0 10px 30px rgba(229,9,20,0.4); }
+        .submit-btn:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+
+        .form-error   { background: rgba(229,9,20,0.15); border:1px solid rgba(229,9,20,0.4); color:#ff6b6b; padding:12px; border-radius:10px; font-size:.9rem; display:none; }
+        .form-success { background: rgba(0,200,83,0.15); border:1px solid rgba(0,200,83,0.4); color:#00c853; padding:12px; border-radius:10px; font-size:.9rem; display:none; }
+
+        /* Benefits */
+        .benefits-section { display: flex; flex-direction: column; gap: 30px; }
+        .benefit-card { background: linear-gradient(145deg,#1a1a2e,#16213e); border-radius: 20px; padding: 30px; display: flex; gap: 20px; align-items: flex-start; transition: transform 0.3s; }
+        .benefit-card:hover { transform: translateX(10px); }
+        .benefit-icon { width: 60px; height: 60px; background: linear-gradient(145deg,#e50914,#b20710); border-radius: 15px; display: flex; justify-content: center; align-items: center; font-size: 1.5rem; flex-shrink: 0; }
+        .benefit-content h3 { font-size: 1.2rem; margin-bottom: 10px; }
+        .benefit-content p { color: rgba(255,255,255,0.7); line-height: 1.6; }
+        .earnings-card { background: linear-gradient(145deg,#e50914,#b20710); border-radius: 20px; padding: 35px; text-align: center; }
+        .earnings-card h3 { font-size: 1.3rem; margin-bottom: 20px; }
+        .earnings-amount { font-size: 3.5rem; font-weight: 800; margin-bottom: 10px; }
+        .earnings-period { font-size: 1.1rem; opacity: 0.9; margin-bottom: 20px; }
+        .earnings-note { font-size: 0.9rem; opacity: 0.8; }
+
+        /* My listings */
+        .my-listings { background: linear-gradient(145deg,#1a1a2e,#16213e); border-radius: 20px; padding: 30px; }
+        .my-listings h3 { font-size: 1.2rem; margin-bottom: 20px; color: #e50914; }
+        .listing-item { display: flex; gap: 15px; padding: 15px 0; border-bottom: 1px solid rgba(255,255,255,0.1); align-items: center; }
+        .listing-item:last-child { border-bottom: none; }
+        .listing-thumb { width: 65px; height: 65px; border-radius: 10px; background-size: cover; background-position: center; flex-shrink: 0; background-color: #333; }
+        .listing-details { flex: 1; }
+        .listing-details h4 { font-size: 1rem; margin-bottom: 4px; }
+        .listing-details p { font-size: 0.85rem; color: rgba(255,255,255,0.6); }
+        .listing-status { font-size: 0.8rem; padding: 5px 12px; border-radius: 15px; white-space: nowrap; }
+        .status-active { background: rgba(0,200,83,0.2); color: #00c853; }
+        .status-booked { background: rgba(229,9,20,0.2); color: #e50914; }
+        .empty-listings { color: rgba(255,255,255,0.4); font-size: 0.9rem; text-align: center; padding: 20px 0; }
+
+        @media (max-width: 1024px) { .main-content { grid-template-columns: 1fr; } }
+        @media (max-width: 768px) {
+            nav { padding: 15px 20px; }
+            .nav-links { gap: 15px; font-size: 0.85rem; }
+            .page-header { padding: 120px 20px 40px; }
+            .page-header h1 { font-size: 2rem; }
+            .main-content { padding: 40px 20px; }
+            .form-row { grid-template-columns: 1fr; }
+            .specs-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <nav>
+        <a href="index.html" class="nav-logo">PEAKER</a>
+        <div class="nav-links" id="navLinks">
+            <a href="home.html">Home</a>
+            <a href="rent.html">Rent Speakers</a>
+            <a href="list.html" class="active">List Your Speaker</a>
+        </div>
+    </nav>
+
+    <div class="page-header">
+        <h1>List Your <span>Speaker</span></h1>
+        <p>Turn your idle speakers into cash. Easy setup, guaranteed payouts.</p>
+    </div>
+
+    <div class="main-content">
+        <!-- FORM -->
+        <div class="listing-form-container">
+            <h2 class="form-title">📢 Add New Listing</h2>
+
+            <div class="form-error"   id="formError"></div>
+            <div class="form-success" id="formSuccess"></div>
+
+            <form class="listing-form" id="listingForm" enctype="multipart/form-data">
+
+                <div class="form-group">
+                    <label>Speaker Brand & Model</label>
+                    <input type="text" name="brand_model" placeholder="e.g., JBL PartyBox 310" required>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Power (Watts)</label>
+                        <input type="number" name="power_watts" placeholder="e.g., 240" min="1" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Price per Night (Rs)</label>
+                        <input type="number" name="price_per_night" placeholder="e.g., 49" min="1" step="0.01" required>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Location (City, State)</label>
+                    <input type="text" name="location" placeholder="e.g., Anoupshahr,bsr" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Speaker Photo</label>
+                    <div class="image-upload">
+                        <input type="file" name="speaker_image" accept="image/*" id="imgInput" onchange="previewImage(this)">
+                        <div class="image-upload-icon">📷</div>
+                        <p><span>Click to upload</span> or drag and drop</p>
+                        <p>PNG, JPG up to 10MB</p>
+                        <div class="image-preview" id="imgPreview">
+                            <img id="previewImg" src="" alt="Preview">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Description</label>
+                    <textarea name="description" placeholder="Describe your speaker, condition, what's included..."></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label>Features & Specs</label>
+                    <div class="specs-grid">
+                        <label class="spec-checkbox"><input type="checkbox" name="feature_bluetooth" value="1"><span class="checkmark"></span>Bluetooth</label>
+                        <label class="spec-checkbox"><input type="checkbox" name="feature_led_lights" value="1"><span class="checkmark"></span>LED Lights</label>
+                        <label class="spec-checkbox"><input type="checkbox" name="feature_wireless_mic" value="1"><span class="checkmark"></span>Wireless Mic</label>
+                        <label class="spec-checkbox"><input type="checkbox" name="feature_subwoofer" value="1"><span class="checkmark"></span>Subwoofer</label>
+                        <label class="spec-checkbox"><input type="checkbox" name="feature_portable" value="1"><span class="checkmark"></span>Portable/Battery</label>
+                        <label class="spec-checkbox"><input type="checkbox" name="feature_waterproof" value="1"><span class="checkmark"></span>Waterproof</label>
+                        <label class="spec-checkbox"><input type="checkbox" name="feature_dj_ready" value="1"><span class="checkmark"></span>DJ Ready</label>
+                        <label class="spec-checkbox"><input type="checkbox" name="feature_pa_system" value="1"><span class="checkmark"></span>PA System</label>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Availability</label>
+                    <select name="availability">
+                        <option value="all_days">Available all days</option>
+                        <option value="weekends">Weekends only</option>
+                        <option value="weekdays">Weekdays only</option>
+                        <option value="custom">Custom schedule</option>
+                    </select>
+                </div>
+
+                <button type="submit" class="submit-btn" id="submitBtn">🎵 Publish Listing</button>
+            </form>
+        </div>
+
+        <!-- BENEFITS -->
+        <div class="benefits-section">
+            <div class="earnings-card">
+                <h3>💰 Potential Earnings</h3>
+                <div class="earnings-amount">Rs. 1000+</div>
+                <div class="earnings-period">per month</div>
+                <p class="earnings-note">Based on avg. 8 rental nights/month at Rs. 125/night</p>
+            </div>
+            <div class="benefit-card">
+                <div class="benefit-icon">🛡️</div>
+                <div class="benefit-content">
+                    <h3>Rs. 2,000 Protection Guarantee</h3>
+                    <p>Every rental is covered. If something happens to your speaker, we've got you covered up to Rs. 2,000.</p>
+                </div>
+            </div>
+            <div class="benefit-card">
+                <div class="benefit-icon">💳</div>
+                <div class="benefit-content">
+                    <h3>Fast Payouts</h3>
+                    <p>Get paid within 24 hours of each completed rental. Direct deposit to your bank account.</p>
+                </div>
+            </div>
+            <div class="benefit-card">
+                <div class="benefit-icon">📅</div>
+                <div class="benefit-content">
+                    <h3>You Control Your Schedule</h3>
+                    <p>Set your own availability, pricing, and rental rules. Accept or decline any booking request.</p>
+                </div>
+            </div>
+
+            <div class="my-listings">
+                <h3>📋 Your Active Listings</h3>
+                <div id="myListingsContainer">
+                    <p class="empty-listings">Loading your listings...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // HTML Escaper for XSS Protection
+        function escapeHTML(str) {
+            if (!str) return '';
+            return str.replace(/[&<>'"]/g, tag => ({
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                "'": '&#39;',
+                '"': '&quot;'
+            }[tag] || tag));
+        }
+
+        // ── Nav session ─────────────────────────────────────────────
+        (async function() {
+            try {
+                const d   = await fetch('auth/check_session.php').then(r => r.json());
+                const nav = document.getElementById('navLinks');
+                if (d.loggedIn) {
+                    nav.innerHTML += `<a href="dashboard.html" class="nav-user">👤 ${escapeHTML(d.name.split(' ')[0])}</a>
+                                      <a href="auth/logout.php" class="nav-btn">Logout</a>`;
+                } else {
+                    nav.innerHTML += `<a href="login.html">Login</a>
+                                      <a href="signup.html" class="nav-btn">Sign Up</a>`;
+                }
+            } catch(e) {}
+        })();
+
+        // ── Image preview ───────────────────────────────────────────
+        function previewImage(input) {
+            if (!input.files || !input.files[0]) return;
+            const reader = new FileReader();
+            reader.onload = e => {
+                document.getElementById('previewImg').src = e.target.result;
+                document.getElementById('imgPreview').style.display = 'block';
+            };
+            reader.readAsDataURL(input.files[0]);
+        }
+
+        // ── Load my listings ─────────────────────────────────────────
+        async function loadMyListings() {
+            const container = document.getElementById('myListingsContainer');
+            try {
+                const sess = await fetch('auth/check_session.php').then(r => r.json());
+                if (!sess.loggedIn) {
+                    container.innerHTML = `<p class="empty-listings">
+                        <a href="login.html" style="color:#e50914">Login</a> to see your listings.</p>`;
+                    return;
+                }
+                const data = await fetch('api/my_listings.php').then(r => r.json());
+                const listings = data.listings || [];
+
+                if (!listings.length) {
+                    container.innerHTML = '<p class="empty-listings">No listings yet. Use the form to add one!</p>';
+                    return;
+                }
+
+                const imgs = [
+                    'https://images.unsplash.com/photo-1545454675-3531b543be5d?w=200',
+                    'https://images.unsplash.com/photo-1608043152269-423dbba4e7e1?w=200',
+                ];
+
+                container.innerHTML = listings.map((l, i) => {
+                    const img    = l.image_path && l.image_path.startsWith('uploads') ? l.image_path : imgs[i % imgs.length];
+                    const booked = l.active_bookings > 0;
+                    return `
+                    <div class="listing-item">
+                        <div class="listing-thumb" style="background-image:url('${img}')"></div>
+                        <div class="listing-details">
+                            <h4>${escapeHTML(l.brand_model)}</h4>
+                            <p>Rs. ${parseFloat(l.price_per_night).toFixed(0)}/night • ${l.total_rentals} rental${l.total_rentals != 1 ? 's' : ''}</p>
+                        </div>
+                        <span class="listing-status ${booked ? 'status-booked' : 'status-active'}">
+                            ${booked ? 'Booked' : 'Active'}
+                        </span>
+                    </div>`;
+                }).join('');
+            } catch(e) {
+                container.innerHTML = '<p class="empty-listings">Could not load listings.</p>';
+            }
+        }
+
+        loadMyListings();
+
+        // ── Form submit ──────────────────────────────────────────────
+        document.getElementById('listingForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const errEl = document.getElementById('formError');
+            const sucEl = document.getElementById('formSuccess');
+            const btn   = document.getElementById('submitBtn');
+
+            errEl.style.display = 'none';
+            sucEl.style.display = 'none';
+
+            // Require login
+            const sess = await fetch('auth/check_session.php').then(r => r.json()).catch(() => ({loggedIn:false}));
+            if (!sess.loggedIn) {
+                window.location.href = 'login.html';
+                return;
+            }
+
+            btn.disabled    = true;
+            btn.textContent = 'Publishing...';
+
+            try {
+                const fd  = new FormData(this);
+                const res = await fetch('api/list_speaker.php', { method: 'POST', body: fd });
+                const data = await res.json();
+
+                if (data.success) {
+                    sucEl.textContent = '🎉 Speaker listed successfully! Redirecting to dashboard...';
+                    sucEl.style.display = 'block';
+                    this.reset();
+                    document.getElementById('imgPreview').style.display = 'none';
+                    loadMyListings();
+                    setTimeout(() => window.location.href = 'dashboard.html', 2000);
+                } else {
+                    errEl.textContent = data.error || 'Failed to publish listing.';
+                    errEl.style.display = 'block';
+                    btn.disabled    = false;
+                    btn.textContent = '🎵 Publish Listing';
+                }
+            } catch(err) {
+                errEl.textContent = 'Server error. Is XAMPP running?';
+                errEl.style.display = 'block';
+                btn.disabled    = false;
+                btn.textContent = '🎵 Publish Listing';
+            }
+        });
+    </script>
+</body>
+</html>

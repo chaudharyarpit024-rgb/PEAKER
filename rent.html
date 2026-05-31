@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Peaker - Rent Speakers</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Poppins', sans-serif; background: #0a0a0a; color: white; min-height: 100vh; }
+
+        nav { position: fixed; top: 0; width: 100%; padding: 20px 50px; display: flex; justify-content: space-between; align-items: center; z-index: 1000; background: rgba(10,10,10,0.95); backdrop-filter: blur(10px); }
+        .nav-logo { font-size: 1.8rem; font-weight: 800; color: #e50914; text-decoration: none; }
+        .nav-links { display: flex; gap: 30px; align-items: center; }
+        .nav-links a { color: white; text-decoration: none; font-weight: 500; transition: color 0.3s; }
+        .nav-links a:hover, .nav-links a.active { color: #e50914; }
+        .nav-btn { background: #e50914; color: white !important; padding: 8px 22px; border-radius: 20px; font-weight: 600 !important; font-size: 0.9rem; }
+        .nav-btn:hover { background: #b20710 !important; }
+        .nav-user { color: #e50914 !important; font-weight: 700 !important; }
+
+        .page-header { padding: 140px 50px 60px; background: linear-gradient(135deg,#1a1a2e 0%,#0f3460 100%); text-align: center; }
+        .page-header h1 { font-size: 3rem; margin-bottom: 15px; }
+        .page-header h1 span { color: #e50914; }
+        .page-header p { color: rgba(255,255,255,0.7); font-size: 1.1rem; }
+
+        .filters { padding: 30px 50px; background: #111; display: flex; flex-wrap: wrap; gap: 20px; justify-content: center; align-items: flex-end; }
+        .filter-group { display: flex; flex-direction: column; gap: 8px; }
+        .filter-group label { font-size: 0.85rem; color: rgba(255,255,255,0.6); }
+        .filter-group select, .filter-group input { padding: 12px 20px; border-radius: 10px; border: 2px solid #333; background: #1a1a1a; color: white; font-size: 1rem; min-width: 160px; cursor: pointer; font-family: inherit; }
+        .filter-group select:focus, .filter-group input:focus { outline: none; border-color: #e50914; }
+        .search-btn { padding: 12px 40px; background: #e50914; color: white; border: none; border-radius: 10px; font-size: 1rem; font-weight: 600; cursor: pointer; transition: all 0.3s; }
+        .search-btn:hover { background: #b20710; transform: scale(1.05); }
+
+        .listings { padding: 50px; max-width: 1400px; margin: 0 auto; }
+        .listings-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; }
+        .results-count { font-size: 1.1rem; color: rgba(255,255,255,0.7); }
+        .sort-select { padding: 10px 20px; border-radius: 8px; border: 2px solid #333; background: #1a1a1a; color: white; cursor: pointer; font-family: inherit; }
+
+        .speakers-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px,1fr)); gap: 30px; }
+
+        .speaker-card { background: linear-gradient(145deg,#1a1a2e,#16213e); border-radius: 20px; overflow: hidden; transition: all 0.3s; cursor: pointer; }
+        .speaker-card:hover { transform: translateY(-10px); box-shadow: 0 20px 40px rgba(229,9,20,0.2); }
+        .speaker-image { height: 200px; background-size: cover; background-position: center; position: relative; }
+        .availability-badge { position: absolute; top: 15px; right: 15px; padding: 8px 15px; border-radius: 20px; font-size: 0.8rem; font-weight: 600; }
+        .available { background: #00c853; color: white; }
+        .limited   { background: #ffc107; color: #000; }
+        .speaker-content { padding: 25px; }
+        .speaker-title { font-size: 1.3rem; font-weight: 700; margin-bottom: 10px; }
+        .speaker-location { color: rgba(255,255,255,0.6); font-size: 0.9rem; margin-bottom: 15px; }
+        .speaker-specs { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 20px; }
+        .spec-tag { background: rgba(229,9,20,0.15); color: #e50914; padding: 6px 14px; border-radius: 20px; font-size: 0.85rem; }
+        .speaker-footer { display: flex; justify-content: space-between; align-items: center; padding-top: 15px; border-top: 1px solid rgba(255,255,255,0.1); }
+        .speaker-price { font-size: 1.4rem; font-weight: 700; color: #e50914; }
+        .speaker-price span { font-size: 0.85rem; color: rgba(255,255,255,0.5); font-weight: 400; }
+        .speaker-rating { display: flex; align-items: center; gap: 5px; color: #ffc107; }
+        .book-btn { width: 100%; padding: 15px; margin-top: 20px; background: #e50914; color: white; border: none; border-radius: 10px; font-size: 1rem; font-weight: 600; cursor: pointer; transition: all 0.3s; }
+        .book-btn:hover { background: #b20710; }
+
+        .no-results { text-align: center; padding: 80px 20px; color: rgba(255,255,255,0.4); font-size: 1.1rem; }
+
+        /* Modal */
+        .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); z-index: 2000; justify-content: center; align-items: center; }
+        .modal { background: #1a1a2e; border-radius: 20px; max-width: 500px; width: 90%; padding: 40px; position: relative; max-height: 90vh; overflow-y: auto; }
+        .modal-close { position: absolute; top: 20px; right: 20px; background: none; border: none; color: white; font-size: 1.5rem; cursor: pointer; }
+        .modal h2 { margin-bottom: 8px; color: #e50914; }
+        .modal-speaker-name { color: rgba(255,255,255,0.6); margin-bottom: 25px; font-size: 0.95rem; }
+        .modal-form { display: flex; flex-direction: column; gap: 18px; }
+        .form-group { display: flex; flex-direction: column; gap: 8px; }
+        .form-group label { font-weight: 500; font-size: 0.9rem; }
+        .form-group input, .form-group select { padding: 14px; border-radius: 10px; border: 2px solid #333; background: #0a0a0a; color: white; font-size: 1rem; font-family: inherit; transition: border-color 0.3s; }
+        .form-group input:focus, .form-group select:focus { outline: none; border-color: #e50914; }
+        .price-summary { background: rgba(229,9,20,0.1); border: 1px solid rgba(229,9,20,0.3); border-radius: 12px; padding: 16px; display: flex; justify-content: space-between; align-items: center; }
+        .price-summary .label { color: rgba(255,255,255,0.7); font-size: 0.9rem; }
+        .price-summary .total { font-size: 1.5rem; font-weight: 700; color: #e50914; }
+        .confirm-btn { padding: 15px; background: #e50914; color: white; border: none; border-radius: 10px; font-size: 1.1rem; font-weight: 600; cursor: pointer; transition: all 0.3s; }
+        .confirm-btn:hover { background: #b20710; }
+        .confirm-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+        .modal-error { background: rgba(229,9,20,0.15); border: 1px solid rgba(229,9,20,0.4); color: #ff6b6b; padding: 12px; border-radius: 10px; font-size: 0.9rem; display: none; }
+        .modal-success { background: rgba(0,200,83,0.15); border: 1px solid rgba(0,200,83,0.4); color: #00c853; padding: 12px; border-radius: 10px; font-size: 0.9rem; display: none; }
+
+        @media (max-width: 768px) {
+            nav { padding: 15px 20px; }
+            .nav-links { gap: 15px; font-size: 0.85rem; }
+            .page-header { padding: 120px 20px 40px; }
+            .page-header h1 { font-size: 2rem; }
+            .filters { padding: 20px; }
+            .listings { padding: 30px 20px; }
+        }
+    </style>
+</head>
+<body>
+    <nav>
+        <a href="index.html" class="nav-logo">PEAKER</a>
+        <div class="nav-links" id="navLinks">
+            <a href="home.html">Home</a>
+            <a href="rent.html" class="active">Rent Speakers</a>
+            <a href="list.html">List Your Speaker</a>
+        </div>
+    </nav>
+
+    <div class="page-header">
+        <h1>Find Your Perfect <span>Sound</span></h1>
+        <p>Browse available speakers in your area for your next party</p>
+    </div>
+
+    <div class="filters">
+        <div class="filter-group">
+            <label>Location</label>
+            <input type="text" id="filterLocation" placeholder="Enter city">
+        </div>
+        <div class="filter-group">
+            <label>Date</label>
+            <input type="date" id="filterDate">
+        </div>
+        <div class="filter-group">
+            <label>Duration</label>
+            <select id="filterDuration">
+                <option value="1">1 Night</option>
+                <option value="2">2 Nights</option>
+            </select>
+        </div>
+        <div class="filter-group">
+            <label>Power Range</label>
+            <select id="filterPower">
+                <option value="">Any Power</option>
+                <option value="0,100">Under 100W</option>
+                <option value="100,500">100W – 500W</option>
+                <option value="500,1000">500W – 1000W</option>
+                <option value="1000,99999">1000W+</option>
+            </select>
+        </div>
+        <div class="filter-group">
+            <label>Max Price / Night (Rs.)</label>
+            <select id="filterPrice">
+                <option value="">Any Price</option>
+                <option value="150">Under Rs. 150</option>
+                <option value="400">Under Rs. 400</option>
+                <option value="500">Under Rs. 500</option>
+            </select>
+        </div>
+        <button class="search-btn" onclick="loadSpeakers()">Search</button>
+    </div>
+
+    <div class="listings">
+        <div class="listings-header">
+            <span class="results-count" id="resultsCount">Loading...</span>
+            <select class="sort-select" id="sortSelect" onchange="loadSpeakers()">
+                <option value="">Recommended</option>
+                <option value="price_asc">Price: Low to High</option>
+                <option value="price_desc">Price: High to Low</option>
+                <option value="power_desc">Most Powerful</option>
+            </select>
+        </div>
+        <div class="speakers-grid" id="speakersGrid">
+            <!-- populated by JS -->
+        </div>
+    </div>
+
+    <!-- Booking Modal -->
+    <div class="modal-overlay" id="bookingModal">
+        <div class="modal">
+            <button class="modal-close" onclick="closeModal()">×</button>
+            <h2>Book This Speaker</h2>
+            <p class="modal-speaker-name" id="modalSpeakerName"></p>
+
+            <div class="modal-error"   id="modalError"></div>
+            <div class="modal-success" id="modalSuccess"></div>
+
+            <div class="modal-form">
+                <div class="form-group">
+                    <label>Your Name</label>
+                    <input type="text" id="bName" placeholder="Full name">
+                </div>
+                <div class="form-group">
+                    <label>Phone Number</label>
+                    <input type="tel" id="bPhone" placeholder="Contact number">
+                </div>
+                <div class="form-group">
+                    <label>Rental Date</label>
+                    <input type="date" id="bDate">
+                </div>
+                <div class="form-group">
+                    <label>Duration</label>
+                    <select id="bDuration" onchange="updateTotal()">
+                        <option value="1">1 Night</option>
+                        <option value="2">2 Nights</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Delivery Address</label>
+                    <input type="text" id="bAddress" placeholder="Where should we deliver?">
+                </div>
+                <div class="price-summary">
+                    <span class="label">Total Cost</span>
+                    <span class="total" id="modalTotal">0</span>
+                </div>
+                <button class="confirm-btn" id="confirmBtn" onclick="submitBooking()">Confirm Booking</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // HTML Escaper for XSS Protection
+        function escapeHTML(str) {
+            if (!str) return '';
+            return str.replace(/[&<>'"]/g, tag => ({
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                "'": '&#39;',
+                '"': '&quot;'
+            }[tag] || tag));
+        }
+
+        // ── Static fallback images ──────────────────────────────────
+        const IMGS = [
+            'https://images.unsplash.com/photo-1545454675-3531b543be5d?w=600',
+            'https://images.unsplash.com/photo-1608043152269-423dbba4e7e1?w=600',
+            'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=600',
+            'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=600',
+            'https://images.unsplash.com/photo-1593078165899-c7d2ac0d6edd?w=600',
+            'https://images.unsplash.com/photo-1560507074-b9eb43faab00?w=600',
+        ];
+
+        let currentSpeaker = null;
+        let allSpeakers    = [];
+
+        // ── Nav session ─────────────────────────────────────────────
+        (async function() {
+            try {
+                const d   = await fetch('auth/check_session.php').then(r => r.json());
+                const nav = document.getElementById('navLinks');
+                if (d.loggedIn) {
+                    nav.innerHTML += `<a href="dashboard.html" class="nav-user">👤 ${escapeHTML(d.name.split(' ')[0])}</a>
+                                      <a href="auth/logout.php" class="nav-btn">Logout</a>`;
+                } else {
+                    nav.innerHTML += `<a href="login.html">Login</a>
+                                      <a href="signup.html" class="nav-btn">Sign Up</a>`;
+                }
+            } catch(e) {}
+        })();
+
+        // ── Load speakers from API ───────────────────────────────────
+        async function loadSpeakers() {
+            const grid = document.getElementById('speakersGrid');
+            const cnt  = document.getElementById('resultsCount');
+            grid.innerHTML = '<div class="no-results">Loading speakers...</div>';
+
+            const loc      = document.getElementById('filterLocation').value.trim();
+            const price    = document.getElementById('filterPrice').value;
+            const power    = document.getElementById('filterPower').value;
+            const sort     = document.getElementById('sortSelect').value;
+
+            const params = new URLSearchParams();
+            if (loc)   params.append('location',  loc);
+            if (price) params.append('max_price', price);
+            if (sort)  params.append('sort',      sort);
+            if (power) {
+                const [mn, mx] = power.split(',');
+                params.append('min_power', mn);
+                params.append('max_power', mx);
+            }
+
+            try {
+                const data = await fetch('api/get_speakers.php?' + params).then(r => r.json());
+                allSpeakers = data.speakers || [];
+                cnt.textContent = `${allSpeakers.length} speaker${allSpeakers.length !== 1 ? 's' : ''} available`;
+
+                if (!allSpeakers.length) {
+                    grid.innerHTML = '<div class="no-results">No speakers found. Try adjusting your filters.</div>';
+                    return;
+                }
+
+                grid.innerHTML = allSpeakers.map((s, i) => {
+                    const img      = s.image_path && s.image_path.startsWith('uploads') ? s.image_path : IMGS[i % IMGS.length];
+                    const tags     = (s.features || '').split(',').filter(Boolean).slice(0, 3);
+                    const badge    = i % 5 === 2 ? 'limited' : 'available';
+                    const badgeTxt = badge === 'limited' ? 'Limited' : 'Available';
+                    const rating   = (4.5 + Math.random() * 0.5).toFixed(1);
+                    const reviews  = Math.floor(15 + Math.random() * 50);
+
+                    return `
+                    <div class="speaker-card" onclick="openModal(${s.id})">
+                        <div class="speaker-image" style="background-image:url('${img}')">
+                            <span class="availability-badge ${badge}">${badgeTxt}</span>
+                        </div>
+                        <div class="speaker-content">
+                            <h3 class="speaker-title">${escapeHTML(s.brand_model)}</h3>
+                            <p class="speaker-location">📍 ${escapeHTML(s.location)}</p>
+                            <div class="speaker-specs">
+                                <span class="spec-tag">${s.power_watts}W</span>
+                                ${tags.map(t => `<span class="spec-tag">${escapeHTML(t.trim())}</span>`).join('')}
+                            </div>
+                            <div class="speaker-footer">
+                                <div class="speaker-price">Rs. ${parseFloat(s.price_per_night).toFixed(0)} <span>/ night</span></div>
+                                <div class="speaker-rating">★ ${rating} (${reviews})</div>
+                            </div>
+                            <button class="book-btn" onclick="event.stopPropagation();openModal(${s.id})">Book Now</button>
+                        </div>
+                    </div>`;
+                }).join('');
+
+            } catch(e) {
+                grid.innerHTML = '<div class="no-results">⚠️ Could not load speakers. Is XAMPP running?</div>';
+                cnt.textContent = '0 speakers';
+            }
+        }
+
+        // ── Modal open/close ─────────────────────────────────────────
+        function openModal(speakerId) {
+            currentSpeaker = allSpeakers.find(s => s.id == speakerId);
+            if (!currentSpeaker) return;
+
+            document.getElementById('modalSpeakerName').textContent = currentSpeaker.brand_model + ' — ' + currentSpeaker.location;
+            document.getElementById('modalError').style.display   = 'none';
+            document.getElementById('modalSuccess').style.display = 'none';
+            document.getElementById('confirmBtn').disabled = false;
+            document.getElementById('confirmBtn').textContent = 'Confirm Booking';
+            updateTotal();
+
+            // Set min date to today
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('bDate').min = today;
+
+            document.getElementById('bookingModal').style.display = 'flex';
+        }
+
+        function closeModal() {
+            document.getElementById('bookingModal').style.display = 'none';
+            currentSpeaker = null;
+        }
+
+        document.getElementById('bookingModal').addEventListener('click', function(e) {
+            if (e.target === this) closeModal();
+        });
+
+        function updateTotal() {
+            if (!currentSpeaker) return;
+            const nights = parseInt(document.getElementById('bDuration').value) || 1;
+            const total  = (parseFloat(currentSpeaker.price_per_night) * nights).toFixed(2);
+            document.getElementById('modalTotal').textContent = 'Rs. ' + total;
+        }
+
+        // ── Submit booking ───────────────────────────────────────────
+        async function submitBooking() {
+            const errEl = document.getElementById('modalError');
+            const sucEl = document.getElementById('modalSuccess');
+            const btn   = document.getElementById('confirmBtn');
+
+            errEl.style.display = 'none';
+            sucEl.style.display = 'none';
+
+            // Check login first
+            const sess = await fetch('auth/check_session.php').then(r => r.json()).catch(() => ({loggedIn:false}));
+            if (!sess.loggedIn) {
+                window.location.href = 'login.html';
+                return;
+            }
+
+            const name    = document.getElementById('bName').value.trim();
+            const phone   = document.getElementById('bPhone').value.trim();
+            const date    = document.getElementById('bDate').value;
+            const nights  = document.getElementById('bDuration').value;
+            const address = document.getElementById('bAddress').value.trim();
+
+            if (!name || !phone || !date || !address) {
+                errEl.textContent = 'Please fill in all fields.';
+                errEl.style.display = 'block';
+                return;
+            }
+
+            btn.disabled    = true;
+            btn.textContent = 'Booking...';
+
+            const fd = new FormData();
+            fd.append('speaker_id',       currentSpeaker.id);
+            fd.append('renter_name',      name);
+            fd.append('renter_phone',     phone);
+            fd.append('rental_date',      date);
+            fd.append('duration_nights',  nights);
+            fd.append('delivery_address', address);
+
+            try {
+                const res  = await fetch('api/book_speaker.php', { method: 'POST', body: fd });
+                const data = await res.json();
+
+                if (data.success) {
+                    sucEl.textContent = `✅ Booked! Total: Rs. ${data.total}. Check your dashboard.`;
+                    sucEl.style.display = 'block';
+                    btn.textContent = 'Booked!';
+                    setTimeout(closeModal, 2500);
+                } else {
+                    errEl.textContent = data.error || 'Booking failed.';
+                    errEl.style.display = 'block';
+                    btn.disabled    = false;
+                    btn.textContent = 'Confirm Booking';
+                }
+            } catch(e) {
+                errEl.textContent = 'Server error. Is XAMPP running?';
+                errEl.style.display = 'block';
+                btn.disabled    = false;
+                btn.textContent = 'Confirm Booking';
+            }
+        }
+
+        // ── Init ─────────────────────────────────────────────────────
+        loadSpeakers();
+    </script>
+</body>
+</html>
